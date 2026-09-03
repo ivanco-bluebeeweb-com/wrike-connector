@@ -1,0 +1,1044 @@
+{
+  "manifest_schema_version": 3,
+  "sdk_version": "5.13.1",
+  "app_id": "wrike-connector",
+  "version": "0.1.0",
+  "name": "Wrike",
+  "description": "Full-featured Wrike connector for managing workspaces, folders, projects, tasks, comments, timelogs, and workflow audits via Wrike API v4.",
+  "icon": "icon.svg",
+  "actions_explicit": true,
+  "system": false,
+  "capabilities": [
+    "wrike:manage"
+  ],
+  "tools": [
+    {
+      "name": "connect_wrike",
+      "description": "Connect your own Wrike account by saving your Permanent Access Token.",
+      "action_type": "write",
+      "chain_callable": true,
+      "effects": [
+        "create:connection"
+      ],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "label": {
+            "default": "",
+            "description": "Friendly connection label, e.g. Acme Wrike.",
+            "title": "Label",
+            "type": "string"
+          },
+          "permanent_token": {
+            "description": "Wrike Permanent Access Token (Bearer).",
+            "title": "Permanent Token",
+            "type": "string"
+          },
+          "host": {
+            "default": "www.wrike.com",
+            "description": "Wrike host (www.wrike.com or app-eu.wrike.com).",
+            "title": "Host",
+            "type": "string"
+          }
+        },
+        "required": [
+          "permanent_token"
+        ],
+        "title": "ConnectWrikeParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "properties": {
+          "id": {
+            "description": "Connection ID",
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "description": "Connection label",
+            "title": "Label",
+            "type": "string"
+          },
+          "status": {
+            "default": "connected",
+            "description": "Status",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label"
+        ],
+        "title": "ConnectResult",
+        "type": "object"
+      },
+      "event": "wrike-connector.connect_wrike",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "tool_wrike-connector_chat"
+    },
+    {
+      "name": "list_connections",
+      "description": "List connected Wrike accounts without exposing credentials.",
+      "action_type": "read",
+      "chain_callable": true,
+      "effects": [],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {},
+        "title": "NoParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "$defs": {
+          "WrikeConnection": {
+            "properties": {
+              "id": {
+                "description": "Connection ID",
+                "title": "Id",
+                "type": "string"
+              },
+              "label": {
+                "description": "Connection label",
+                "title": "Label",
+                "type": "string"
+              },
+              "host": {
+                "default": "www.wrike.com",
+                "description": "Wrike Host",
+                "title": "Host",
+                "type": "string"
+              },
+              "status": {
+                "default": "connected",
+                "description": "Connection status",
+                "title": "Status",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "label"
+            ],
+            "title": "WrikeConnection",
+            "type": "object"
+          }
+        },
+        "properties": {
+          "connections": {
+            "items": {
+              "$ref": "#/$defs/WrikeConnection"
+            },
+            "title": "Connections",
+            "type": "array"
+          },
+          "count": {
+            "default": 0,
+            "title": "Count",
+            "type": "integer"
+          }
+        },
+        "title": "ConnectionList",
+        "type": "object"
+      },
+      "event": "",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "tool_wrike-connector_chat"
+    },
+    {
+      "name": "disconnect_wrike",
+      "description": "Disconnect a Wrike account.",
+      "action_type": "write",
+      "chain_callable": true,
+      "effects": [
+        "delete:connection"
+      ],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "description": "Connection ID to remove.",
+            "title": "Connection Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "connection_id"
+        ],
+        "title": "DisconnectWrikeParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "properties": {
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "title": "DisconnectResult",
+        "type": "object"
+      },
+      "event": "wrike-connector.disconnect_wrike",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "tool_wrike-connector_chat"
+    },
+    {
+      "name": "audit_wrike_health",
+      "description": "Audit Wrike connectivity, user identity, and accessible folders.",
+      "action_type": "read",
+      "chain_callable": true,
+      "effects": [],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "description": "Optional connection ID.",
+            "title": "Connection Id",
+            "type": "string"
+          }
+        },
+        "title": "AuditHealthParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "properties": {
+          "status": {
+            "description": "Audit status: healthy, degraded, or error",
+            "title": "Status",
+            "type": "string"
+          },
+          "user": {
+            "default": "Unknown",
+            "description": "User or workspace name",
+            "title": "User",
+            "type": "string"
+          },
+          "folders_count": {
+            "default": 0,
+            "description": "Accessible folder count",
+            "title": "Folders Count",
+            "type": "integer"
+          },
+          "summary": {
+            "description": "Human-readable summary",
+            "title": "Summary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "summary"
+        ],
+        "title": "HealthAuditResult",
+        "type": "object"
+      },
+      "event": "",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "tool_wrike-connector_chat"
+    },
+    {
+      "name": "list_folders",
+      "description": "List folders and projects in Wrike.",
+      "action_type": "read",
+      "chain_callable": true,
+      "effects": [],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "description": "Optional connection ID.",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "project": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Only return folders that are projects.",
+            "title": "Project"
+          }
+        },
+        "title": "ListFoldersParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "properties": {
+          "items": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "count": {
+            "default": 0,
+            "title": "Count",
+            "type": "integer"
+          }
+        },
+        "title": "GenericListResult",
+        "type": "object"
+      },
+      "event": "",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "tool_wrike-connector_chat"
+    },
+    {
+      "name": "get_folder",
+      "description": "Get details of a Wrike folder or project.",
+      "action_type": "read",
+      "chain_callable": true,
+      "effects": [],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "folder_id": {
+            "description": "Wrike folder or project ID.",
+            "title": "Folder Id",
+            "type": "string"
+          },
+          "connection_id": {
+            "default": "",
+            "description": "Optional connection ID.",
+            "title": "Connection Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "folder_id"
+        ],
+        "title": "GetFolderParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "properties": {
+          "data": {
+            "additionalProperties": true,
+            "title": "Data",
+            "type": "object"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Id"
+          }
+        },
+        "title": "GenericRecordResult",
+        "type": "object"
+      },
+      "event": "",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "tool_wrike-connector_chat"
+    },
+    {
+      "name": "create_folder",
+      "description": "Create a new folder or project in Wrike.",
+      "action_type": "write",
+      "chain_callable": true,
+      "effects": [
+        "create:folder"
+      ],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "parent_folder_id": {
+            "description": "Parent folder ID.",
+            "title": "Parent Folder Id",
+            "type": "string"
+          },
+          "title": {
+            "description": "Folder/Project title.",
+            "title": "Title",
+            "type": "string"
+          },
+          "description": {
+            "default": "",
+            "description": "Folder description.",
+            "title": "Description",
+            "type": "string"
+          },
+          "project": {
+            "default": false,
+            "description": "Whether to create as a project.",
+            "title": "Project",
+            "type": "boolean"
+          },
+          "connection_id": {
+            "default": "",
+            "description": "Optional connection ID.",
+            "title": "Connection Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "parent_folder_id",
+          "title"
+        ],
+        "title": "CreateFolderParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "properties": {
+          "data": {
+            "additionalProperties": true,
+            "title": "Data",
+            "type": "object"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Id"
+          }
+        },
+        "title": "GenericRecordResult",
+        "type": "object"
+      },
+      "event": "wrike-connector.create_folder",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "tool_wrike-connector_chat"
+    },
+    {
+      "name": "list_tasks",
+      "description": "List tasks in Wrike.",
+      "action_type": "read",
+      "chain_callable": true,
+      "effects": [],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "folder_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional folder ID to filter tasks.",
+            "title": "Folder Id"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": "Active",
+            "description": "Task status: Active, Completed, Deferred, Cancelled.",
+            "title": "Status"
+          },
+          "connection_id": {
+            "default": "",
+            "description": "Optional connection ID.",
+            "title": "Connection Id",
+            "type": "string"
+          }
+        },
+        "title": "ListTasksParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "properties": {
+          "items": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "count": {
+            "default": 0,
+            "title": "Count",
+            "type": "integer"
+          }
+        },
+        "title": "GenericListResult",
+        "type": "object"
+      },
+      "event": "",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "tool_wrike-connector_chat"
+    },
+    {
+      "name": "get_task",
+      "description": "Get details of a Wrike task by task ID.",
+      "action_type": "read",
+      "chain_callable": true,
+      "effects": [],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "task_id": {
+            "description": "Wrike task ID.",
+            "title": "Task Id",
+            "type": "string"
+          },
+          "connection_id": {
+            "default": "",
+            "description": "Optional connection ID.",
+            "title": "Connection Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "task_id"
+        ],
+        "title": "GetTaskParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "properties": {
+          "data": {
+            "additionalProperties": true,
+            "title": "Data",
+            "type": "object"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Id"
+          }
+        },
+        "title": "GenericRecordResult",
+        "type": "object"
+      },
+      "event": "",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "tool_wrike-connector_chat"
+    },
+    {
+      "name": "create_task",
+      "description": "Create a new task in a Wrike folder.",
+      "action_type": "write",
+      "chain_callable": true,
+      "effects": [
+        "create:task"
+      ],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "folder_id": {
+            "description": "Folder ID where the task will be created.",
+            "title": "Folder Id",
+            "type": "string"
+          },
+          "title": {
+            "description": "Task title.",
+            "title": "Title",
+            "type": "string"
+          },
+          "description": {
+            "default": "",
+            "description": "Task description.",
+            "title": "Description",
+            "type": "string"
+          },
+          "status": {
+            "default": "Active",
+            "description": "Task status.",
+            "title": "Status",
+            "type": "string"
+          },
+          "importance": {
+            "default": "Normal",
+            "description": "Task importance: High, Normal, Low.",
+            "title": "Importance",
+            "type": "string"
+          },
+          "connection_id": {
+            "default": "",
+            "description": "Optional connection ID.",
+            "title": "Connection Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "folder_id",
+          "title"
+        ],
+        "title": "CreateTaskParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "properties": {
+          "data": {
+            "additionalProperties": true,
+            "title": "Data",
+            "type": "object"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Id"
+          }
+        },
+        "title": "GenericRecordResult",
+        "type": "object"
+      },
+      "event": "wrike-connector.create_task",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "tool_wrike-connector_chat"
+    },
+    {
+      "name": "update_task",
+      "description": "Update selected fields of an existing task.",
+      "action_type": "write",
+      "chain_callable": true,
+      "effects": [
+        "update:task"
+      ],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "task_id": {
+            "description": "Task ID to update.",
+            "title": "Task Id",
+            "type": "string"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "New title.",
+            "title": "Title"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "New status.",
+            "title": "Status"
+          },
+          "importance": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "New importance.",
+            "title": "Importance"
+          },
+          "connection_id": {
+            "default": "",
+            "description": "Optional connection ID.",
+            "title": "Connection Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "task_id"
+        ],
+        "title": "UpdateTaskParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "properties": {
+          "data": {
+            "additionalProperties": true,
+            "title": "Data",
+            "type": "object"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Id"
+          }
+        },
+        "title": "GenericRecordResult",
+        "type": "object"
+      },
+      "event": "wrike-connector.update_task",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "tool_wrike-connector_chat"
+    },
+    {
+      "name": "list_comments",
+      "description": "List comments on a Wrike task or folder.",
+      "action_type": "read",
+      "chain_callable": true,
+      "effects": [],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "task_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Task ID to list comments for.",
+            "title": "Task Id"
+          },
+          "folder_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Folder ID to list comments for.",
+            "title": "Folder Id"
+          },
+          "connection_id": {
+            "default": "",
+            "description": "Optional connection ID.",
+            "title": "Connection Id",
+            "type": "string"
+          }
+        },
+        "title": "ListCommentsParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "properties": {
+          "items": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "count": {
+            "default": 0,
+            "title": "Count",
+            "type": "integer"
+          }
+        },
+        "title": "GenericListResult",
+        "type": "object"
+      },
+      "event": "",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "tool_wrike-connector_chat"
+    },
+    {
+      "name": "add_comment",
+      "description": "Add a comment to a Wrike task or folder.",
+      "action_type": "write",
+      "chain_callable": true,
+      "effects": [
+        "create:comment"
+      ],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "text": {
+            "description": "Comment text.",
+            "title": "Text",
+            "type": "string"
+          },
+          "task_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Task ID.",
+            "title": "Task Id"
+          },
+          "folder_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Folder ID.",
+            "title": "Folder Id"
+          },
+          "connection_id": {
+            "default": "",
+            "description": "Optional connection ID.",
+            "title": "Connection Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "AddCommentParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "properties": {
+          "data": {
+            "additionalProperties": true,
+            "title": "Data",
+            "type": "object"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Id"
+          }
+        },
+        "title": "GenericRecordResult",
+        "type": "object"
+      },
+      "event": "wrike-connector.add_comment",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "tool_wrike-connector_chat"
+    },
+    {
+      "name": "create_timelog",
+      "description": "Create a timelog entry for a Wrike task.",
+      "action_type": "write",
+      "chain_callable": true,
+      "effects": [
+        "create:timelog"
+      ],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "task_id": {
+            "description": "Task ID to log time against.",
+            "title": "Task Id",
+            "type": "string"
+          },
+          "hours": {
+            "description": "Hours spent (e.g. 1.5).",
+            "title": "Hours",
+            "type": "number"
+          },
+          "tracked_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Date in YYYY-MM-DD format.",
+            "title": "Tracked Date"
+          },
+          "comment": {
+            "default": "",
+            "description": "Optional timelog note.",
+            "title": "Comment",
+            "type": "string"
+          },
+          "connection_id": {
+            "default": "",
+            "description": "Optional connection ID.",
+            "title": "Connection Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "task_id",
+          "hours"
+        ],
+        "title": "CreateTimelogParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "properties": {
+          "data": {
+            "additionalProperties": true,
+            "title": "Data",
+            "type": "object"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Id"
+          }
+        },
+        "title": "GenericRecordResult",
+        "type": "object"
+      },
+      "event": "wrike-connector.create_timelog",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "tool_wrike-connector_chat"
+    }
+  ],
+  "signals": [],
+  "schedules": [],
+  "required_scopes": [],
+  "icon_size_bytes": 275,
+  "lifecycle": {
+    "health_check": {
+      "interval_sec": 60
+    }
+  },
+  "panels": [
+    {
+      "panel_id": "wrike_sidebar",
+      "slot": "left",
+      "title": "",
+      "tree": {},
+      "icon": "",
+      "refresh": "manual",
+      "center_overlay": false
+    },
+    {
+      "panel_id": "wrike_settings",
+      "slot": "center",
+      "title": "",
+      "tree": {},
+      "icon": "",
+      "refresh": "manual",
+      "center_overlay": false
+    }
+  ],
+  "pricing": {
+    "model": "per_action",
+    "currency": "tokens",
+    "monthly_price": 0,
+    "revenue_split_dev": 70,
+    "free_tools": [
+      "connect_wrike",
+      "list_connections",
+      "disconnect_wrike"
+    ],
+    "tool_prices": {
+      "connect_wrike": 0,
+      "list_connections": 0,
+      "disconnect_wrike": 0,
+      "audit_wrike_health": 40,
+      "list_folders": 8,
+      "get_folder": 8,
+      "create_folder": 16,
+      "list_tasks": 8,
+      "get_task": 8,
+      "create_task": 16,
+      "update_task": 16,
+      "list_comments": 8,
+      "add_comment": 16,
+      "create_timelog": 16
+    }
+  }
+}

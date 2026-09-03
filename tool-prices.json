@@ -1,0 +1,16 @@
+{
+  "connect_wrike": 0,
+  "list_connections": 0,
+  "disconnect_wrike": 0,
+  "audit_wrike_health": 40,
+  "list_folders": 8,
+  "get_folder": 8,
+  "create_folder": 16,
+  "list_tasks": 8,
+  "get_task": 8,
+  "create_task": 16,
+  "update_task": 16,
+  "list_comments": 8,
+  "add_comment": 16,
+  "create_timelog": 16
+}
