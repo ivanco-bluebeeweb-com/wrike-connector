@@ -65,7 +65,7 @@ async def connect_wrike(ctx, params: ConnectWrikeParams) -> ActionResult:
     })
     await _save_connections(ctx, connections)
 
-    return ActionResult.ok(
+    return ActionResult.success(
         ConnectResult(id=conn_id, label=label, status="connected"),
         summary=f"Connected to Wrike account: {label}."
     )
@@ -84,7 +84,7 @@ async def list_connections(ctx, params: NoParams) -> ActionResult:
         WrikeConnection(id=c["id"], label=c.get("label", c["id"]), host=c.get("host", "www.wrike.com"), status="connected")
         for c in conns
     ]
-    return ActionResult.ok(
+    return ActionResult.success(
         ConnectionList(connections=items, count=len(items)),
         summary=f"Found {len(items)} Wrike connection(s)."
     )
@@ -105,7 +105,7 @@ async def disconnect_wrike(ctx, params: DisconnectWrikeParams) -> ActionResult:
     if len(remaining) == len(conns):
         return ActionResult.error(f"Connection {params.connection_id} not found.")
     await _save_connections(ctx, remaining)
-    return ActionResult.ok(
+    return ActionResult.success(
         DisconnectResult(success=True, message=f"Disconnected {params.connection_id}."),
         summary=f"Disconnected Wrike connection {params.connection_id}."
     )
@@ -124,7 +124,7 @@ async def audit_wrike_health(ctx, params: AuditHealthParams) -> ActionResult:
         user = await client.get_user()
         folders = await client.list_folders()
         name = f"{user.get('firstName', '')} {user.get('lastName', '')}".strip() or "Authenticated User"
-        return ActionResult.ok(
+        return ActionResult.success(
             HealthAuditResult(
                 status="healthy",
                 user=name,

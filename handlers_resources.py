@@ -23,7 +23,7 @@ async def list_folders(ctx, params: ListFoldersParams) -> ActionResult:
     client = await resolve_client(ctx, params.connection_id)
     try:
         folders = await client.list_folders(project=params.project)
-        return ActionResult.ok(GenericListResult(items=folders, count=len(folders)), summary=f"Found {len(folders)} folder(s).")
+        return ActionResult.success(GenericListResult(items=folders, count=len(folders)), summary=f"Found {len(folders)} folder(s).")
     except Exception as e:
         return ActionResult.error(f"Error listing folders: {e}")
 
@@ -39,7 +39,7 @@ async def get_folder(ctx, params: GetFolderParams) -> ActionResult:
     client = await resolve_client(ctx, params.connection_id)
     try:
         folder = await client.get_folder(folder_id=params.folder_id)
-        return ActionResult.ok(GenericRecordResult(data=folder, id=params.folder_id), summary=f"Loaded folder {params.folder_id}.")
+        return ActionResult.success(GenericRecordResult(data=folder, id=params.folder_id), summary=f"Loaded folder {params.folder_id}.")
     except Exception as e:
         return ActionResult.error(f"Error getting folder: {e}")
 
@@ -62,7 +62,7 @@ async def create_folder(ctx, params: CreateFolderParams) -> ActionResult:
             description=params.description,
             project=params.project
         )
-        return ActionResult.ok(GenericRecordResult(data=folder, id=folder.get("id")), summary=f"Created folder '{params.title}'.")
+        return ActionResult.success(GenericRecordResult(data=folder, id=folder.get("id")), summary=f"Created folder '{params.title}'.")
     except Exception as e:
         return ActionResult.error(f"Error creating folder: {e}")
 
@@ -78,7 +78,7 @@ async def list_tasks(ctx, params: ListTasksParams) -> ActionResult:
     client = await resolve_client(ctx, params.connection_id)
     try:
         tasks = await client.list_tasks(folder_id=params.folder_id, status=params.status)
-        return ActionResult.ok(GenericListResult(items=tasks, count=len(tasks)), summary=f"Found {len(tasks)} task(s).")
+        return ActionResult.success(GenericListResult(items=tasks, count=len(tasks)), summary=f"Found {len(tasks)} task(s).")
     except Exception as e:
         return ActionResult.error(f"Error listing tasks: {e}")
 
@@ -94,7 +94,7 @@ async def get_task(ctx, params: GetTaskParams) -> ActionResult:
     client = await resolve_client(ctx, params.connection_id)
     try:
         task = await client.get_task(task_id=params.task_id)
-        return ActionResult.ok(GenericRecordResult(data=task, id=params.task_id), summary=f"Loaded task {params.task_id}.")
+        return ActionResult.success(GenericRecordResult(data=task, id=params.task_id), summary=f"Loaded task {params.task_id}.")
     except Exception as e:
         return ActionResult.error(f"Error getting task: {e}")
 
@@ -118,7 +118,7 @@ async def create_task(ctx, params: CreateTaskParams) -> ActionResult:
             status=params.status,
             importance=params.importance
         )
-        return ActionResult.ok(GenericRecordResult(data=task, id=task.get("id")), summary=f"Created task '{params.title}'.")
+        return ActionResult.success(GenericRecordResult(data=task, id=task.get("id")), summary=f"Created task '{params.title}'.")
     except Exception as e:
         return ActionResult.error(f"Error creating task: {e}")
 
@@ -141,7 +141,7 @@ async def update_task(ctx, params: UpdateTaskParams) -> ActionResult:
             status=params.status,
             importance=params.importance
         )
-        return ActionResult.ok(GenericRecordResult(data=task, id=params.task_id), summary=f"Updated task {params.task_id}.")
+        return ActionResult.success(GenericRecordResult(data=task, id=params.task_id), summary=f"Updated task {params.task_id}.")
     except Exception as e:
         return ActionResult.error(f"Error updating task: {e}")
 
@@ -157,7 +157,7 @@ async def list_comments(ctx, params: ListCommentsParams) -> ActionResult:
     client = await resolve_client(ctx, params.connection_id)
     try:
         comments = await client.list_comments(task_id=params.task_id, folder_id=params.folder_id)
-        return ActionResult.ok(GenericListResult(items=comments, count=len(comments)), summary=f"Found {len(comments)} comment(s).")
+        return ActionResult.success(GenericListResult(items=comments, count=len(comments)), summary=f"Found {len(comments)} comment(s).")
     except Exception as e:
         return ActionResult.error(f"Error listing comments: {e}")
 
@@ -175,7 +175,7 @@ async def add_comment(ctx, params: AddCommentParams) -> ActionResult:
     client = await resolve_client(ctx, params.connection_id)
     try:
         comment = await client.add_comment(text=params.text, task_id=params.task_id, folder_id=params.folder_id)
-        return ActionResult.ok(GenericRecordResult(data=comment, id=comment.get("id")), summary="Added comment.")
+        return ActionResult.success(GenericRecordResult(data=comment, id=comment.get("id")), summary="Added comment.")
     except Exception as e:
         return ActionResult.error(f"Error adding comment: {e}")
 
@@ -198,6 +198,6 @@ async def create_timelog(ctx, params: CreateTimelogParams) -> ActionResult:
             tracked_date=params.tracked_date,
             comment=params.comment
         )
-        return ActionResult.ok(GenericRecordResult(data=timelog, id=timelog.get("id")), summary=f"Logged {params.hours} hour(s).")
+        return ActionResult.success(GenericRecordResult(data=timelog, id=timelog.get("id")), summary=f"Logged {params.hours} hour(s).")
     except Exception as e:
         return ActionResult.error(f"Error logging time: {e}")
