@@ -1045,7 +1045,8 @@
     {
       "name": "wrike_connections",
       "description": "Stored encrypted connections and credentials for wrike-connector",
-      "required": false
+      "required": false,
+      "write_mode": "both"
     }
   ]
 }
