@@ -106,7 +106,7 @@ async def disconnect_wrike(ctx, params: DisconnectWrikeParams) -> ActionResult:
         return ActionResult.error(f"Connection {params.connection_id} not found.")
     await _save_connections(ctx, remaining)
     return ActionResult.success(
-        DisconnectResult(success=True, message=f"Disconnected {params.connection_id}."),
+        DisconnectResult(success=True, summary=f"Disconnected {params.connection_id}."),
         summary=f"Disconnected Wrike connection {params.connection_id}."
     )
 
