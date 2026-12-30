@@ -25,3 +25,11 @@ async def health_check(ctx) -> dict:
         "healthy": True,
         "detail": f"{count} Wrike connection(s) configured." if count else "Not connected yet."
     }
+
+# Declared secrets (SDK 6.21.0 manifest parity)
+ext.secret(
+    name='wrike_connections',
+    description='Stored encrypted connections and credentials for wrike-connector',
+    required=False,
+    write_mode='both',
+)

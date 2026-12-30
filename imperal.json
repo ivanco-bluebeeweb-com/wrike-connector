@@ -1,6 +1,6 @@
 {
   "manifest_schema_version": 3,
-  "sdk_version": "5.13.1",
+  "sdk_version": "6.21.0",
   "app_id": "wrike-connector",
   "version": "0.1.0",
   "name": "Wrike",
@@ -988,12 +988,22 @@
   "signals": [],
   "schedules": [],
   "required_scopes": [],
-  "icon_size_bytes": 275,
+  "icon_size_bytes": 1265,
   "lifecycle": {
     "health_check": {
       "interval_sec": 60
     }
   },
+  "secrets": [
+    {
+      "name": "wrike_connections",
+      "description": "Stored encrypted connections and credentials for wrike-connector",
+      "required": false,
+      "write_mode": "both",
+      "max_bytes": 4096,
+      "scope": "user"
+    }
+  ],
   "panels": [
     {
       "panel_id": "wrike_sidebar",
@@ -1002,7 +1012,9 @@
       "tree": {},
       "icon": "",
       "refresh": "manual",
-      "center_overlay": false
+      "center_overlay": false,
+      "stale_while_revalidate": true,
+      "cache_ttl": 60
     },
     {
       "panel_id": "wrike_settings",
@@ -1011,7 +1023,9 @@
       "tree": {},
       "icon": "",
       "refresh": "manual",
-      "center_overlay": false
+      "center_overlay": false,
+      "stale_while_revalidate": true,
+      "cache_ttl": 60
     }
   ],
   "pricing": {
@@ -1040,13 +1054,5 @@
       "add_comment": 16,
       "create_timelog": 16
     }
-  },
-  "secrets": [
-    {
-      "name": "wrike_connections",
-      "description": "Stored encrypted connections and credentials for wrike-connector",
-      "required": false,
-      "write_mode": "both"
-    }
-  ]
+  }
 }
